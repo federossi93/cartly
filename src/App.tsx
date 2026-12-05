@@ -32,6 +32,11 @@ function App() {
     setProductList(productList.filter((p) => p.id !== id));
   }
 
+  function removeAllProduct(){
+    setProductList(productList.filter((products) => !products.done))
+    
+  }
+
   function toggleProduct(id: string) {
     const newList = productList.map((p) => {
       if (p.id == id) {
@@ -107,14 +112,13 @@ function App() {
           <Plus size={iconSize} />
         </button>
       </form>
-
       <div className="p-6">
-        <div className="bg-gray-800 rounded-md text-white h-70">
+        <div className="rounded-md text-white h-70">
           <ul className="p-3 flex flex-col gap-2">
             {toBuy.map((item) => (
               <li
                 key={item.id}
-                className="p-3 bg-gray-700 rounded-md flex justify-between items-center"
+                className="p-3 bg-gray-800 rounded-md flex justify-between items-center"
               >
                 <div className="flex items-center gap-3">
                   <button
@@ -135,14 +139,13 @@ function App() {
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className="bg-gray-800 rounded-md text-white h-70 mt-5">
-          <ul className="p-3 flex flex-col gap-2">
+          {/*List bought*/}
+          {bought.length > 0 && <div className="border-t-2 w-5/6 m-auto border-t-gray-800"></div>}
+          <ul className="p-3 flex flex-col gap-2 ">
             {bought.map((item) => (
               <li
                 key={item.id}
-                className="p-3 bg-gray-700 rounded-md flex justify-between items-center"
+                className="p-3 bg-gray-800 rounded-md flex justify-between items-center"
               >
                 <div className="flex items-center gap-3">
                   <button
@@ -153,16 +156,18 @@ function App() {
                   </button>
                   {item.name}
                 </div>
-                <button
-                  aria-label={`Elimina ${item.name}`}
-                  className="bg-red-500 rounded-md p-2 cursor-pointer hover:bg-red-600 hover:text-red-300"
-                  onClick={() => removeProduct(item.id)}
-                >
-                  <Trash size={iconSize} />
-                </button>
               </li>
             ))}
           </ul>
+          {bought.length > 0 && (
+          <button
+                  aria-label="Elimina"
+                  className="flex items-center justify-center  gap-2 m-auto bg-red-500 rounded-md p-2 cursor-pointer hover:bg-red-600 hover:text-red-300 w-2/6"
+                  onClick={removeAllProduct}>
+                    <div>Elimina tutto</div>
+                  <Trash size={iconSize}/>
+          </button>
+          )}
         </div>
       </div>
     </>
