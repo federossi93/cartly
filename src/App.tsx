@@ -5,10 +5,13 @@ import ProductList from "./components/ProductList";
 import type { Product } from "./types";
 import Header from "./components/Header";
 import { supabase } from "./supabase";
+import type { Session } from "@supabase/supabase-js";
+import Login from "./components/Login";
 
 function App() {
   const iconSize = 20;
   const  [loading, setLoading] = useState<boolean>(true);
+  const [sessione, setSessione] = useState<Session | null>(null)
   const [product, setProduct] = useState<string>("");
   const [productList, setProductList] = useState<Product[]>([]);
   const toBuy = productList.filter((p) => !p.done);
@@ -69,6 +72,25 @@ function App() {
     setProductList(productList.map((p)=> (p.id === id ? data : p)));
   }
 
+  async function logout() {
+    const {error} = await supabase.auth.signOut()
+    if(error){
+      console.error("c'è un errore", error)
+    }
+  }
+
+  useEffect(()=> {
+    supabase.auth.getSession()
+    .then(({data}) => {
+      setSessione(data.session)
+    })
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSessione(session)
+    })
+
+    return () => data.subscription.unsubscribe()
+  },[])
+
   useEffect(() => {
     supabase
       .from("products")
@@ -86,7 +108,7 @@ function App() {
 
   return (
     <>
-      <Header iconSize={iconSize} />
+    {sessione ? (<><Header iconSize={iconSize} onLogout={logout} />
       <ProductForm
         value={product}
         onChange={setProduct}
@@ -100,8 +122,7 @@ function App() {
         removeProduct={removeProduct}
         removeAllProduct={removeAllProduct}
         iconSize={iconSize}
-      />)}
-      
+      />)}</>) : (<Login/>)}
     </>
   );
 }

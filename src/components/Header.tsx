@@ -2,9 +2,10 @@ import { User, LogOut, Bell } from "lucide-react";
 
 interface HeaderProps {
   iconSize: number;
+  onLogout: () => void
 }
 
-function Header({ iconSize }: HeaderProps) {
+function Header({ iconSize, onLogout }: HeaderProps) {
   return (
     <div className="bg-slate-800">
       <div className="flex items-center justify-center text-white h-25 gap-15">
@@ -31,6 +32,7 @@ function Header({ iconSize }: HeaderProps) {
             aria-label="Esci"
             title="Esci"
             className="cursor-pointer hover:text-blue-300"
+            onClick={onLogout}
           >
             <LogOut size={iconSize} />
           </button>
