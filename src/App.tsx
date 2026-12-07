@@ -8,6 +8,7 @@ import { supabase } from "./supabase";
 
 function App() {
   const iconSize = 20;
+  const  [loading, setLoading] = useState<boolean>(true);
   const [product, setProduct] = useState<string>("");
   const [productList, setProductList] = useState<Product[]>([]);
   const toBuy = productList.filter((p) => !p.done);
@@ -79,6 +80,7 @@ function App() {
         } else if(data){
           setProductList(data);
         }
+        setLoading(false)
       });
   }, []);
 
@@ -91,14 +93,15 @@ function App() {
         onSubmit={addProduct}
         iconSize={iconSize}
       />
-      <ProductList
+      {loading ? (<p>Caricamento...</p>) : (<ProductList
         toBuy={toBuy}
         bought={bought}
         toggleProduct={toggleProduct}
         removeProduct={removeProduct}
         removeAllProduct={removeAllProduct}
         iconSize={iconSize}
-      />
+      />)}
+      
     </>
   );
 }
