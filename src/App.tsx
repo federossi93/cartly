@@ -4,55 +4,101 @@ import ProductForm from "./components/ProductForm";
 import ProductList from "./components/ProductList";
 import type { Product } from "./types";
 import Header from "./components/Header";
-
+import { supabase } from "./supabase";
 
 function App() {
   const iconSize = 20;
   const [product, setProduct] = useState<string>("");
-  const [productList, setProductList] = useState<Product[]>(() => {
-    const saved = localStorage.getItem("productList");
-    if (saved === null) return [];
-    return JSON.parse(saved);
-  });
+  const [productList, setProductList] = useState<Product[]>([]);
   const toBuy = productList.filter((p) => !p.done);
   const bought = productList.filter((p) => p.done);
 
-  function addProduct() {
+  async function addProduct() {
     if (!product.trim()) return;
-    setProductList([
-      ...productList,
-      { id: crypto.randomUUID(), name: product.trim(), done: false },
-    ]);
-    setProduct("");
+    const {data, error} = await supabase
+    .from("products")
+    .insert({name: product.trim(), done: false})
+    .select()
+    .single<Product>()
+    if (error) {
+      console.error("c'è un errore:", error);
+      return
+    }
+    setProductList([...productList, data])
+    setProduct("")
   }
 
-  function removeProduct(id: string) {
+  async function removeProduct(id: string) {
+    const { error } = await supabase
+    .from("products")
+    .delete()
+    .eq("id", id)
+    if (error) {
+      console.error("c'è un errore:", error);
+      return
+    }
     setProductList(productList.filter((p) => p.id !== id));
   }
 
-  function removeAllProduct() {
+  async function removeAllProduct() {
+    const { error } = await supabase
+    .from("products")
+    .delete()
+    .eq("done", true)
+    if (error) {
+      console.error("c'è un errore:", error);
+      return
+    }
     setProductList(productList.filter((products) => !products.done));
   }
 
-  function toggleProduct(id: string) {
-    const newList = productList.map((p) => {
-      if (p.id == id) {
-        return { ...p, done: !p.done };
-      }
-      return p;
-    });
-    setProductList(newList);
+  async function toggleProduct(id: string) {
+    const current = productList.find((p) => p.id === id)
+    if(!current) return
+    const {data, error} = await supabase
+    .from("products")
+    .update({done: !current.done})
+    .eq("id", id)
+    .select()
+    .single<Product>()
+    if (error) {
+      console.error("c'è un errore:", error);
+      return
+    }
+    setProductList(productList.map((p)=> (p.id === id ? data : p)));
   }
 
   useEffect(() => {
-    localStorage.setItem("productList", JSON.stringify(productList));
-  }, [productList]);
+    supabase
+      .from("products")
+      .select()
+      .order("created_at", { ascending: true })
+      .then(({ data, error }) => {
+        if (error) {
+          console.error("c'è un errore:", error);
+        } else if(data){
+          setProductList(data);
+        }
+      });
+  }, []);
 
   return (
     <>
-      <Header iconSize={iconSize}/>
-      <ProductForm value={product} onChange={setProduct} onSubmit={addProduct} iconSize={iconSize}/>
-      <ProductList toBuy={toBuy} bought={bought} toggleProduct={toggleProduct} removeProduct={removeProduct} removeAllProduct={removeAllProduct} iconSize={iconSize}/>
+      <Header iconSize={iconSize} />
+      <ProductForm
+        value={product}
+        onChange={setProduct}
+        onSubmit={addProduct}
+        iconSize={iconSize}
+      />
+      <ProductList
+        toBuy={toBuy}
+        bought={bought}
+        toggleProduct={toggleProduct}
+        removeProduct={removeProduct}
+        removeAllProduct={removeAllProduct}
+        iconSize={iconSize}
+      />
     </>
   );
 }
