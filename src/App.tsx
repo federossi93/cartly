@@ -10,8 +10,8 @@ import Login from "./components/Login";
 
 function App() {
   const iconSize = 20;
-  const  [loading, setLoading] = useState<boolean>(true);
-  const [sessione, setSessione] = useState<Session | null>(null)
+  const [loading, setLoading] = useState<boolean>(true);
+  const [sessione, setSessione] = useState<Session | null>(null);
   const [product, setProduct] = useState<string>("");
   const [productList, setProductList] = useState<Product[]>([]);
   const toBuy = productList.filter((p) => !p.done);
@@ -19,79 +19,79 @@ function App() {
 
   async function addProduct() {
     if (!product.trim()) return;
-    const {data, error} = await supabase
-    .from("products")
-    .insert({name: product.trim(), done: false})
-    .select()
-    .single<Product>()
+    const { data, error } = await supabase
+      .from("products")
+      .insert({ name: product.trim(), done: false })
+      .select()
+      .single<Product>();
     if (error) {
       console.error("c'è un errore:", error);
-      return
+      return;
     }
-    setProductList([...productList, data])
-    setProduct("")
+    setProductList([...productList, data]);
+    setProduct("");
   }
 
   async function removeProduct(id: string) {
-    const { error } = await supabase
-    .from("products")
-    .delete()
-    .eq("id", id)
+    const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) {
       console.error("c'è un errore:", error);
-      return
+      return;
     }
     setProductList(productList.filter((p) => p.id !== id));
   }
 
   async function removeAllProduct() {
-    const { error } = await supabase
-    .from("products")
-    .delete()
-    .eq("done", true)
+    const { error } = await supabase.from("products").delete().eq("done", true);
     if (error) {
       console.error("c'è un errore:", error);
-      return
+      return;
     }
     setProductList(productList.filter((products) => !products.done));
   }
 
   async function toggleProduct(id: string) {
-    const current = productList.find((p) => p.id === id)
-    if(!current) return
-    const {data, error} = await supabase
-    .from("products")
-    .update({done: !current.done})
-    .eq("id", id)
-    .select()
-    .single<Product>()
+    const current = productList.find((p) => p.id === id);
+    if (!current) return;
+    const { data, error } = await supabase
+      .from("products")
+      .update({ done: !current.done })
+      .eq("id", id)
+      .select()
+      .single<Product>();
     if (error) {
       console.error("c'è un errore:", error);
-      return
+      return;
     }
-    setProductList(productList.map((p)=> (p.id === id ? data : p)));
+    setProductList(productList.map((p) => (p.id === id ? data : p)));
   }
 
   async function logout() {
-    const {error} = await supabase.auth.signOut()
-    if(error){
-      console.error("c'è un errore", error)
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("c'è un errore", error);
     }
   }
 
-  useEffect(()=> {
-    supabase.auth.getSession()
-    .then(({data}) => {
-      setSessione(data.session)
-    })
+  useEffect(() => {
+    // legge la sessione e si aggiorna a login e logout
+    supabase.auth.getSession().then(({ data }) => {
+      setSessione(data.session);
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSessione(session)
-    })
+      setSessione(session);
+      if(!session){
+        setProductList([])
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
-    return () => data.subscription.unsubscribe()
-  },[])
 
   useEffect(() => {
+    //raccolta dati  
+
+    if(!sessione) return;
     supabase
       .from("products")
       .select()
@@ -99,30 +99,40 @@ function App() {
       .then(({ data, error }) => {
         if (error) {
           console.error("c'è un errore:", error);
-        } else if(data){
+        } else if (data) {
           setProductList(data);
         }
-        setLoading(false)
+        setLoading(false);
       });
-  }, []);
+  }, [sessione]);
 
   return (
     <>
-    {sessione ? (<><Header iconSize={iconSize} onLogout={logout} />
-      <ProductForm
-        value={product}
-        onChange={setProduct}
-        onSubmit={addProduct}
-        iconSize={iconSize}
-      />
-      {loading ? (<p>Caricamento...</p>) : (<ProductList
-        toBuy={toBuy}
-        bought={bought}
-        toggleProduct={toggleProduct}
-        removeProduct={removeProduct}
-        removeAllProduct={removeAllProduct}
-        iconSize={iconSize}
-      />)}</>) : (<Login/>)}
+      {sessione ? (
+        <>
+          <Header iconSize={iconSize} onLogout={logout} />
+          <ProductForm
+            value={product}
+            onChange={setProduct}
+            onSubmit={addProduct}
+            iconSize={iconSize}
+          />
+          {loading ? (
+            <p>Caricamento...</p>
+          ) : (
+            <ProductList
+              toBuy={toBuy}
+              bought={bought}
+              toggleProduct={toggleProduct}
+              removeProduct={removeProduct}
+              removeAllProduct={removeAllProduct}
+              iconSize={iconSize}
+            />
+          )}
+        </>
+      ) : (
+        <Login />
+      )}
     </>
   );
 }
