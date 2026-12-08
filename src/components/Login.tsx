@@ -1,41 +1,73 @@
 import { useState } from "react";
 import { supabase } from "../supabase";
 
+type FormError = {
+  field: "email" | "password" | "confirm" | "form";
+  message: string;
+};
+
+const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 function Login() {
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
-  const [errorMessage, setErrorMessage] = useState<string>("");
-  const [succesMessage, setSuccesMessage] = useState<string>("")
+  const [formError, setFormError] = useState<FormError | null>(null);
+  const [succesMessage, setSuccesMessage] = useState<string>("");
   const [isRegister, setIsRegister] = useState<boolean>(false);
+
+  function switchMode(register: boolean){
+    setIsRegister(register)
+    setEmail("")
+    setPassword("")
+    setConfirmPassword("")
+    setFormError(null)
+  }
 
   async function handleLogin(e: React.SyntheticEvent) {
     e.preventDefault();
-    setErrorMessage("")
-    const {error} = await supabase.auth.signInWithPassword({ email, password })
-    if(error){
-      setErrorMessage(error.message);
+    setFormError(null);
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      setFormError({
+        field: "form",
+        message: "* Email o Password non corretti",
+      });
     }
   }
 
   async function handleRegister(e: React.SyntheticEvent) {
     e.preventDefault();
-    setErrorMessage("");
+    setFormError(null)
+    if(!PASSWORD_REGEX.test(password)){
+      setFormError({field: "password", message:"* La password deve avere almeno 8 caratteri, una lettera e un numero"})
+      return
+    }
     if (password !== confirmPassword) {
-      setErrorMessage("Le password non coincidono");
+      setFormError({
+        field: "confirm",
+        message: "* Le password non coincidono",
+      });
       return;
     }
 
     const { error } = await supabase.auth.signUp({ email, password });
     if (error) {
-      setErrorMessage(error.message);
-    }else{
-      setEmail("")
-      setPassword("")
-      setConfirmPassword("")
-      setSuccesMessage("Registrazione avvenuta con successo")
-      setTimeout(() => setSuccesMessage(""), 3000)
+      if(error.code === "user_already_exists"){
+        setFormError({field: "email", message: "* Email già registrata"})
+      }else{
+        setFormError({field: "form", message: "* Registrazione fallita, riprova"})
+      }
+      
+    } else {
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      setSuccesMessage("Registrazione avvenuta con successo");
+      setTimeout(() => setSuccesMessage(""), 3000);
     }
   }
 
@@ -51,7 +83,6 @@ function Login() {
                   <label htmlFor="email" className="text-white">
                     Email
                   </label>
-                  <span className="text-red-600 pl-5">{errorMessage}</span>
                   <input
                     className="bg-white rounded-md h-10 pl-5 block w-full"
                     type="email"
@@ -64,9 +95,7 @@ function Login() {
                 <div>
                   <label htmlFor="password" className="text-white">
                     Password
-                  </label>
-                  <span className="text-red-600 pl-5">{errorMessage}</span>
-                  <input
+                  </label>                  <input
                     className="bg-white rounded-md h-10 pl-5 block w-full"
                     type="password"
                     name="password"
@@ -76,10 +105,9 @@ function Login() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="password" className="text-white">
+                  <label htmlFor="confermaPassword" className="text-white">
                     Conferma Password
                   </label>
-                  <span className="text-red-600 pl-5">{errorMessage}</span>
                   <input
                     className="bg-white rounded-md h-10 pl-5 block w-full"
                     type="password"
@@ -90,7 +118,14 @@ function Login() {
                   />
                 </div>
                 <div className="flex justify-center mt-5">
-                  <button className={`cursor-pointer  h-10 w-full rounded-xl ${succesMessage ? "bg-green-500" : "bg-blue-300"}`}>
+                  <button
+                    className={`cursor-pointer  h-10 w-full rounded-xl disabled:opacity-50 disabled:cursor-not-allowed ${succesMessage ? "bg-green-500" : "bg-blue-300"}`}
+                    disabled={
+                      email.trim().length === 0 ||
+                      password.trim().length === 0 ||
+                      confirmPassword.trim().length === 0
+                    }
+                  >
                     {`${succesMessage ? "Successo" : "Registrati"}`}
                   </button>
                 </div>
@@ -98,10 +133,13 @@ function Login() {
               <div className="flex justify-center">
                 <button
                   className="cursor-pointer text-blue-300 h-10 text-sm"
-                  onClick={() => setIsRegister(false)}
+                  onClick={() => switchMode(false)}
                 >
-                  Login
+                  Torna al Login
                 </button>
+              </div>
+              <div className="text-red-600 h-10 text-sm ml-5">
+                <p>{formError ? formError.message : ""}</p>
               </div>
             </div>
           </div>
@@ -116,7 +154,6 @@ function Login() {
                   <label htmlFor="email" className="text-white">
                     Email
                   </label>
-                  <span className="text-red-600 pl-5">{errorMessage}</span>
                   <input
                     className="bg-white rounded-md h-10 pl-5 block w-full"
                     type="email"
@@ -130,7 +167,6 @@ function Login() {
                   <label htmlFor="password" className="text-white">
                     Password
                   </label>
-                  <span className="text-red-600 pl-5">{errorMessage}</span>
                   <input
                     className="bg-white rounded-md h-10 pl-5 block w-full"
                     type="password"
@@ -141,18 +177,26 @@ function Login() {
                   />
                 </div>
                 <div className="flex justify-center mt-5">
-                  <button className="cursor-pointer bg-blue-300 h-10 w-full rounded-xl">
+                  <button
+                    className="cursor-pointer bg-blue-300 h-10 w-full rounded-xl disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={
+                      email.trim().length === 0 || password.trim().length === 0
+                    }
+                  >
                     LogIn
                   </button>
                 </div>
               </form>
-              <div className="flex justify-center">
+              <div className="flex justify-center items-center">
                 <button
                   className="cursor-pointer text-blue-300 h-10 text-sm"
-                  onClick={() => setIsRegister(true)}
+                  onClick={() => switchMode(true)}
                 >
                   Non hai un account? Registrati
                 </button>
+              </div>
+              <div className="text-red-600 h-10 text-sm ml-5">
+                <span>{formError ? formError.message : ""}</span>
               </div>
             </div>
           </div>
