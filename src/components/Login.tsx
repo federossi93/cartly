@@ -16,12 +16,12 @@ function Login() {
   const [succesMessage, setSuccesMessage] = useState<string>("");
   const [isRegister, setIsRegister] = useState<boolean>(false);
 
-  function switchMode(register: boolean){
-    setIsRegister(register)
-    setEmail("")
-    setPassword("")
-    setConfirmPassword("")
-    setFormError(null)
+  function switchMode(register: boolean) {
+    setIsRegister(register);
+    setEmail("");
+    setPassword("");
+    setConfirmPassword("");
+    setFormError(null);
   }
 
   async function handleLogin(e: React.SyntheticEvent) {
@@ -41,10 +41,14 @@ function Login() {
 
   async function handleRegister(e: React.SyntheticEvent) {
     e.preventDefault();
-    setFormError(null)
-    if(!PASSWORD_REGEX.test(password)){
-      setFormError({field: "password", message:"* La password deve avere almeno 8 caratteri, una lettera e un numero"})
-      return
+    setFormError(null);
+    if (!PASSWORD_REGEX.test(password)) {
+      setFormError({
+        field: "password",
+        message:
+          "* La password deve avere almeno 8 caratteri, una lettera e un numero",
+      });
+      return;
     }
     if (password !== confirmPassword) {
       setFormError({
@@ -53,15 +57,16 @@ function Login() {
       });
       return;
     }
-
     const { error } = await supabase.auth.signUp({ email, password });
     if (error) {
-      if(error.code === "user_already_exists"){
-        setFormError({field: "email", message: "* Email già registrata"})
-      }else{
-        setFormError({field: "form", message: "* Registrazione fallita, riprova"})
+      if (error.code === "user_already_exists") {
+        setFormError({ field: "email", message: "* Email già registrata" });
+      } else {
+        setFormError({
+          field: "form",
+          message: "* Registrazione fallita, riprova",
+        });
       }
-      
     } else {
       setEmail("");
       setPassword("");
@@ -95,7 +100,8 @@ function Login() {
                 <div>
                   <label htmlFor="password" className="text-white">
                     Password
-                  </label>                  <input
+                  </label>{" "}
+                  <input
                     className="bg-white rounded-md h-10 pl-5 block w-full"
                     type="password"
                     name="password"
