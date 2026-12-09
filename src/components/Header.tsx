@@ -1,11 +1,12 @@
-import { User, LogOut, Bell } from "lucide-react";
+import { LogOut, Bell } from "lucide-react";
 
 interface HeaderProps {
   iconSize: number;
+  nomeUtente: string
   onLogout: () => void
 }
 
-function Header({ iconSize, onLogout }: HeaderProps) {
+function Header({ iconSize, nomeUtente, onLogout }: HeaderProps) {
   return (
     <div className="bg-slate-800">
       <div className="flex items-center justify-center text-white h-25 gap-15">
@@ -19,7 +20,7 @@ function Header({ iconSize, onLogout }: HeaderProps) {
             title="Profilo"
             className="cursor-pointer hover:text-blue-300"
           >
-            <User size={iconSize} />
+            <p>{nomeUtente.charAt(0).toUpperCase()}</p>
           </button>
           <button
             aria-label="Notifiche"

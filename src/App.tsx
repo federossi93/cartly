@@ -12,6 +12,7 @@ function App() {
   const iconSize = 20;
   const [loading, setLoading] = useState<boolean>(true);
   const [sessione, setSessione] = useState<Session | null>(null);
+  const [userName, setUserName] = useState<string>("")
   const [product, setProduct] = useState<string>("");
   const [productList, setProductList] = useState<Product[]>([]);
   const toBuy = productList.filter((p) => !p.done);
@@ -82,6 +83,7 @@ function App() {
       setSessione(session);
       if(!session){
         setProductList([])
+        setUserName("")
       }
     });
     return () => data.subscription.unsubscribe();
@@ -90,7 +92,6 @@ function App() {
 
   useEffect(() => {
     //raccolta dati  
-
     if(!sessione) return;
     supabase
       .from("products")
@@ -106,11 +107,24 @@ function App() {
       });
   }, [sessione]);
 
+
+  useEffect(() => {
+    if(!sessione) return
+    supabase
+    .from("profiles")
+    .select("nome")
+    .eq("id", sessione.user.id)
+    .single()
+    .then(({data})=>{
+      setUserName(data?.nome ?? "")
+    })
+  },[sessione])
+
   return (
     <>
       {sessione ? (
         <>
-          <Header iconSize={iconSize} onLogout={logout} />
+          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} />
           <ProductForm
             value={product}
             onChange={setProduct}
