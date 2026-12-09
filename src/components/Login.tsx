@@ -10,6 +10,7 @@ const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 function Login() {
   const [email, setEmail] = useState<string>("");
+  const [nome, setNome] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [formError, setFormError] = useState<FormError | null>(null);
@@ -19,6 +20,7 @@ function Login() {
   function switchMode(register: boolean) {
     setIsRegister(register);
     setEmail("");
+    setNome("")
     setPassword("");
     setConfirmPassword("");
     setFormError(null);
@@ -57,7 +59,11 @@ function Login() {
       });
       return;
     }
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { nome: nome.trim() } },
+    });
     if (error) {
       if (error.code === "user_already_exists") {
         setFormError({ field: "email", message: "* Email già registrata" });
@@ -69,6 +75,7 @@ function Login() {
       }
     } else {
       setEmail("");
+      setNome("")
       setPassword("");
       setConfirmPassword("");
       setSuccesMessage("Registrazione avvenuta con successo");
@@ -95,6 +102,19 @@ function Login() {
                     id="email"
                     onChange={(e) => setEmail(e.target.value)}
                     value={email}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="nome" className="text-white">
+                    Nome
+                  </label>
+                  <input
+                    className="bg-white rounded-md h-10 pl-5 block w-full"
+                    type="text"
+                    name="nome"
+                    id="nome"
+                    onChange={(e) => setNome(e.target.value)}
+                    value={nome}
                   />
                 </div>
                 <div>
@@ -128,6 +148,7 @@ function Login() {
                     className={`cursor-pointer  h-10 w-full rounded-xl disabled:opacity-50 disabled:cursor-not-allowed ${succesMessage ? "bg-green-500" : "bg-blue-300"}`}
                     disabled={
                       email.trim().length === 0 ||
+                      nome.trim().length === 0 ||
                       password.trim().length === 0 ||
                       confirmPassword.trim().length === 0
                     }
