@@ -24,7 +24,11 @@ function App() {
     if (!product.trim()) return;
     const { data, error } = await supabase
       .from("products")
-      .insert({ name: product.trim(), done: false })
+      .insert({
+        name: product.trim(),
+        done: false,
+        household_id: gruppoAttivo?.id ?? null,
+      })
       .select()
       .single<Product>();
     if (error) {
@@ -45,7 +49,10 @@ function App() {
   }
 
   async function removeAllProduct() {
-    const { error } = await supabase.from("products").delete().eq("done", true);
+    const query = supabase.from("products").delete().eq("done", true);
+    const { error } = await (gruppoAttivo
+      ? query.eq("household_id", gruppoAttivo.id)
+      : query.is("household_id", null));
     if (error) {
       console.error("c'è un errore:", error);
       return;
@@ -96,19 +103,25 @@ function App() {
   useEffect(() => {
     //raccolta dati  
     if(!sessione) return;
-    supabase
+    const query = supabase
       .from("products")
       .select()
-      .order("created_at", { ascending: true })
-      .then(({ data, error }) => {
-        if (error) {
-          console.error("c'è un errore:", error);
-        } else if (data) {
-          setProductList(data);
-        }
-        setLoading(false);
-      });
-  }, [sessione]);
+      .order("created_at", { ascending: true });
+
+    // null non si confronta con eq: serve is
+    const filtrata = gruppoAttivo
+      ? query.eq("household_id", gruppoAttivo.id)
+      : query.is("household_id", null);
+
+    filtrata.then(({ data, error }) => {
+      if (error) {
+        console.error("c'è un errore:", error);
+      } else if (data) {
+        setProductList(data);
+      }
+      setLoading(false);
+    });
+  }, [sessione, gruppoAttivo]);
 
 
   useEffect(() => {
@@ -128,7 +141,12 @@ function App() {
       {sessione ? (
         <>
           <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} onSelectGruppo={setGruppoAttivo}/>
-          {gruppoAttivo && <GroupInfo gruppo={gruppoAttivo} />}
+          {gruppoAttivo && (
+            <GroupInfo
+              gruppo={gruppoAttivo}
+              onClose={() => setGruppoAttivo(null)}
+            />
+          )}
           <ProductForm
             value={product}
             onChange={setProduct}

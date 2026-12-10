@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import type { Household } from "../types";
 
 interface GroupInfoProps {
   gruppo: Household;
+  onClose: () => void;
 }
 
-function GroupInfo({ gruppo }: GroupInfoProps) {
+function GroupInfo({ gruppo, onClose }: GroupInfoProps) {
   const [membri, setMembri] = useState<string[]>([]);
   const [mostraMembri, setMostraMembri] = useState<boolean>(false);
 
@@ -29,7 +30,18 @@ function GroupInfo({ gruppo }: GroupInfoProps) {
 
   return (
     <div className="mx-auto my-4 w-[calc(100%-2rem)] max-w-sm rounded-xl border border-gray-600 bg-gray-800 p-4 text-sm text-white flex flex-col gap-4">
-      <h2 className="text-lg font-bold">{gruppo.nome}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-bold">{gruppo.nome}</h2>
+        <button
+          type="button"
+          aria-label="Torna alla lista personale"
+          title="Torna alla lista personale"
+          onClick={onClose}
+          className="cursor-pointer p-1 hover:text-blue-300"
+        >
+          <X size={18} />
+        </button>
+      </div>
 
       <div className="flex flex-col gap-1">
         <span className="text-xs uppercase tracking-wide text-gray-400">
