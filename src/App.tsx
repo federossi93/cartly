@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ProductForm from "./components/ProductForm";
 import ProductList from "./components/ProductList";
-import type { Product } from "./types";
+import type { Product, Household } from "./types";
 import Header from "./components/Header";
 import { supabase } from "./supabase";
 import type { Session } from "@supabase/supabase-js";
 import Login from "./components/Login";
+import GroupInfo from "./components/GroupInfo";
 
 function App() {
   const iconSize = 20;
@@ -15,6 +16,7 @@ function App() {
   const [userName, setUserName] = useState<string>("")
   const [product, setProduct] = useState<string>("");
   const [productList, setProductList] = useState<Product[]>([]);
+  const [gruppoAttivo, setGruppoAttivo] =useState<Household | null>(null)
   const toBuy = productList.filter((p) => !p.done);
   const bought = productList.filter((p) => p.done);
 
@@ -84,6 +86,7 @@ function App() {
       if(!session){
         setProductList([])
         setUserName("")
+        setGruppoAttivo(null)
       }
     });
     return () => data.subscription.unsubscribe();
@@ -124,7 +127,8 @@ function App() {
     <>
       {sessione ? (
         <>
-          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} />
+          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} onSelectGruppo={setGruppoAttivo}/>
+          {gruppoAttivo && <GroupInfo gruppo={gruppoAttivo} />}
           <ProductForm
             value={product}
             onChange={setProduct}
