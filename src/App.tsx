@@ -29,7 +29,7 @@ function App() {
         done: false,
         household_id: gruppoAttivo?.id ?? null,
       })
-      .select()
+      .select("*, profiles(nome)")
       .single<Product>();
     if (error) {
       console.error("c'è un errore:", error);
@@ -67,7 +67,7 @@ function App() {
       .from("products")
       .update({ done: !current.done })
       .eq("id", id)
-      .select()
+      .select("*, profiles(nome)")
       .single<Product>();
     if (error) {
       console.error("c'è un errore:", error);
@@ -121,7 +121,7 @@ function App() {
     function caricaProdotti() {
       const query = supabase
         .from("products")
-        .select()
+        .select("*, profiles(nome)")
         .order("created_at", { ascending: true });
 
       // null non si confronta con eq: serve is
@@ -205,6 +205,7 @@ function App() {
               removeProduct={removeProduct}
               removeAllProduct={removeAllProduct}
               iconSize={iconSize}
+              mostraAutore={gruppoAttivo !== null}
             />
           )}
         </>

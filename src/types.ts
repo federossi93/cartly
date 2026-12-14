@@ -3,6 +3,7 @@ export interface Product {
   name: string;
   done: boolean;
   household_id: string | null;
+  profiles: { nome: string } | null;
 }
 
 export interface Household {

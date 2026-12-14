@@ -7,10 +7,11 @@ interface ProductListProps {
   toggleProduct: (id: string) => void;
   removeProduct: (id: string) => void;
   removeAllProduct: () => void;
-  iconSize: number
+  iconSize: number;
+  mostraAutore: boolean;
 }
 
-function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,iconSize}: ProductListProps ) {
+function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,iconSize,mostraAutore}: ProductListProps ) {
   return (
     <>
       <div className="p-6">
@@ -28,7 +29,14 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
                   >
                     <Circle />
                   </button>
-                  {item.name}
+                  <div className="flex flex-col">
+                    {item.name}
+                    {mostraAutore && item.profiles && (
+                      <span className="text-xs text-gray-400">
+                        Aggiunto da: {item.profiles.nome}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <button
                   aria-label={`Elimina ${item.name}`}
@@ -57,7 +65,14 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
                   >
                     <Circle />
                   </button>
-                  {item.name}
+                  <div className="flex flex-col">
+                    {item.name}
+                    {mostraAutore && item.profiles && (
+                      <span className="text-xs text-gray-400">
+                        Aggiunto da: {item.profiles.nome}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
