@@ -14,11 +14,11 @@ interface HouseholdPanelProps {
 }
 
 function HouseholdPanel({ onSelectGruppo }: HouseholdPanelProps) {
-  const [vista, setVista] = useState<"menu" | "crea" | "elenco" | "entra">(
-    "menu",
-  );
+  const [vista, setVista] = useState<"menu" | "crea" | "elenco" | "entra">("menu");
   const [nomeGruppo, setNomeGruppo] = useState<string>("");
   const [errore, setErrore] = useState<string>("");
+  const [codice, setCodice] = useState<string>("");
+  const [erroreCodice, setErroreCodice] = useState<string>("");
   const [gruppi, setGruppi] = useState<Household[]>([]);
 
   async function creaGruppo(e: React.SyntheticEvent) {
@@ -35,16 +35,28 @@ function HouseholdPanel({ onSelectGruppo }: HouseholdPanelProps) {
     setVista("elenco");
   }
 
+  async function unisciti(e: React.SyntheticEvent) {
+    e.preventDefault();
+    setErroreCodice("");
+    const { error } = await supabase.rpc("join_household", {
+      code: codice.trim(),
+    });
+    if (error) {
+      setErroreCodice("* Codice non valido");
+      return;
+    }
+    setCodice("");
+    setVista("elenco");
+  }
+
   useEffect(() => {
     if (vista !== "elenco") return;
+    // la policy su households mostra già solo i gruppi di cui sei membro
     supabase
-      .from("household_members")
-      .select("households(id, nome, invite_code)")
+      .from("households")
+      .select("id, nome, invite_code")
       .then(({ data }) => {
-        if (data)
-          setGruppi(
-            data.map((riga) => riga.households as unknown as Household),
-          );
+        if (data) setGruppi(data);
       });
   }, [vista]);
 
@@ -144,7 +156,34 @@ function HouseholdPanel({ onSelectGruppo }: HouseholdPanelProps) {
         )}
         {vista === "entra" && (
           <>
-            <p>codice:....</p>
+            <form
+              onSubmit={unisciti}
+              className="flex flex-col items-center gap-4"
+            >
+              <label htmlFor="codice" className="text-white">
+                Codice d'invito
+              </label>
+              <div className="flex justify-center">
+                <input
+                  className="bg-white rounded-l-md h-7 p-1 pl-5 block w-4/5 text-black uppercase"
+                  onChange={(e) => setCodice(e.target.value)}
+                  type="text"
+                  name="codice"
+                  id="codice"
+                  value={codice}
+                />
+                <button
+                  type="submit"
+                  disabled={!codice.trim()}
+                  className="rounded-r-md h-7 p-1 bg-blue-300 flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  entra
+                </button>
+              </div>
+              {erroreCodice && (
+                <p className="text-red-400 text-center">{erroreCodice}</p>
+              )}
+            </form>
             <button
               className="p-1 flex items-center gap-2 cursor-pointer border-b-2 border-transparent hover:border-gray-600 text-sm"
               onClick={() => setVista("menu")}
