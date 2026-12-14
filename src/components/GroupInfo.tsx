@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, LogOut, X } from "lucide-react";
 import type { Household } from "../types";
 
 interface GroupInfoProps {
   gruppo: Household;
   onClose: () => void;
+  onLeave: (() => void) | null;
 }
 
-function GroupInfo({ gruppo, onClose }: GroupInfoProps) {
+function GroupInfo({ gruppo, onClose, onLeave }: GroupInfoProps) {
   const [membri, setMembri] = useState<string[]>([]);
   const [mostraMembri, setMostraMembri] = useState<boolean>(false);
 
@@ -77,6 +78,21 @@ function GroupInfo({ gruppo, onClose }: GroupInfoProps) {
           </ul>
         )}
       </div>
+
+      {onLeave && (
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm(`Vuoi uscire dal gruppo "${gruppo.nome}"?`)) {
+              onLeave();
+            }
+          }}
+          className="flex w-fit cursor-pointer items-center gap-2 border-t border-gray-600 pt-4 text-red-400 hover:text-red-300"
+        >
+          <LogOut size={15} />
+          Esci dal gruppo
+        </button>
+      )}
     </div>
   );
 }

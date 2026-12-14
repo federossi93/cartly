@@ -76,6 +76,20 @@ function App() {
     setProductList(productList.map((p) => (p.id === id ? data : p)));
   }
 
+  async function leaveGroup() {
+    if (!gruppoAttivo || !sessione) return;
+    const { error } = await supabase
+      .from("household_members")
+      .delete()
+      .eq("household_id", gruppoAttivo.id)
+      .eq("user_id", sessione.user.id);
+    if (error) {
+      console.error("c'è un errore:", error);
+      return;
+    }
+    setGruppoAttivo(null);
+  }
+
   async function logout() {
     const { error } = await supabase.auth.signOut();
     if (error) {
@@ -101,26 +115,51 @@ function App() {
 
 
   useEffect(() => {
-    //raccolta dati  
-    if(!sessione) return;
-    const query = supabase
-      .from("products")
-      .select()
-      .order("created_at", { ascending: true });
+    // raccolta dati della lista attiva (personale o di gruppo)
+    if (!sessione) return;
 
-    // null non si confronta con eq: serve is
-    const filtrata = gruppoAttivo
-      ? query.eq("household_id", gruppoAttivo.id)
-      : query.is("household_id", null);
+    function caricaProdotti() {
+      const query = supabase
+        .from("products")
+        .select()
+        .order("created_at", { ascending: true });
 
-    filtrata.then(({ data, error }) => {
-      if (error) {
-        console.error("c'è un errore:", error);
-      } else if (data) {
-        setProductList(data);
-      }
-      setLoading(false);
-    });
+      // null non si confronta con eq: serve is
+      const filtrata = gruppoAttivo
+        ? query.eq("household_id", gruppoAttivo.id)
+        : query.is("household_id", null);
+
+      filtrata.then(({ data, error }) => {
+        if (error) {
+          console.error("c'è un errore:", error);
+        } else if (data) {
+          setProductList(data);
+        }
+        setLoading(false);
+      });
+    }
+
+    caricaProdotti();
+
+    // lista di gruppo: ricarica quando qualcuno cambia i prodotti
+    if (!gruppoAttivo) return;
+    const canale = supabase
+      .channel(`products-${gruppoAttivo.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "products",
+          filter: `household_id=eq.${gruppoAttivo.id}`,
+        },
+        () => caricaProdotti(),
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(canale);
+    };
   }, [sessione, gruppoAttivo]);
 
 
@@ -145,6 +184,9 @@ function App() {
             <GroupInfo
               gruppo={gruppoAttivo}
               onClose={() => setGruppoAttivo(null)}
+              onLeave={
+                gruppoAttivo.created_by === sessione.user.id ? null : leaveGroup
+              }
             />
           )}
           <ProductForm

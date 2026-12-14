@@ -9,6 +9,7 @@ export interface Household {
   id: string;
   nome: string;
   invite_code: string;
+  created_by: string;
 }
 
 

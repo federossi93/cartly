@@ -54,7 +54,7 @@ function HouseholdPanel({ onSelectGruppo }: HouseholdPanelProps) {
     // la policy su households mostra già solo i gruppi di cui sei membro
     supabase
       .from("households")
-      .select("id, nome, invite_code")
+      .select("id, nome, invite_code, created_by")
       .then(({ data }) => {
         if (data) setGruppi(data);
       });
