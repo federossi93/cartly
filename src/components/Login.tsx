@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { supabase } from "../supabase";
 
+export const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+
 type FormError = {
   field: "email" | "password" | "confirm" | "form";
   message: string;
 };
 
-const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 function Login() {
   const [email, setEmail] = useState<string>("");
