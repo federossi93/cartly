@@ -13,6 +13,14 @@ function useProducts(
   const [productList, setProductList] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
+  // al logout la lista si svuota: non deve restare all'utente successivo
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) setProductList([]);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
   // true se inserito: chi chiama può svuotare l'input
   async function createProduct(name: string) {
     if (!name.trim()) return false;
@@ -118,7 +126,6 @@ function useProducts(
   }, [sessione, gruppoAttivo]);
   return {
     productList,
-    setProductList,
     loading,
     createProduct,
     removeProduct,

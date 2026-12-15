@@ -18,7 +18,6 @@ function App() {
   const [gruppoAttivo, setGruppoAttivo] =useState<Household | null>(null)
   const {
     productList,
-    setProductList,
     loading,
     createProduct,
     removeProduct,
@@ -62,13 +61,12 @@ function App() {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setSessione(session);
       if(!session){
-        setProductList([])
         setUserName("")
         setGruppoAttivo(null)
       }
     });
     return () => data.subscription.unsubscribe();
-  }, [setProductList]);
+  }, []);
 
   useEffect(() => {
     if(!sessione) return
