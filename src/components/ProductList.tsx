@@ -24,6 +24,7 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
               >
                 <div className="flex items-center gap-3">
                   <button
+                  aria-label={`Toggle ${item.name}`}
                     className={`cursor-pointer rounded-2xl ${item.done ? "bg-amber-500" : ""} `}
                     onClick={() => toggleProduct(item.id)}
                   >
@@ -60,6 +61,7 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
               >
                 <div className="flex items-center gap-3">
                   <button
+                    aria-label={`Toggle ${item.name}`}
                     className={`cursor-pointer rounded-2xl ${item.done ? "bg-blue-300" : ""} `}
                     onClick={() => toggleProduct(item.id)}
                   >
@@ -79,7 +81,7 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
           </ul>
           {bought.length > 0 && (
             <button
-              aria-label="Elimina"
+              aria-label="Elimina i prodotti"
               className="flex items-center justify-center  gap-2 m-auto bg-red-500 rounded-md p-2 cursor-pointer hover:bg-red-600 hover:text-red-300 w-2/6"
               onClick={removeAllProduct}
             >
