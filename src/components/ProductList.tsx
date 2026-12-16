@@ -7,10 +7,11 @@ interface ProductListProps {
   toggleProduct: (id: string) => void;
   removeProduct: (id: string) => void;
   removeAllProduct: () => void;
-  iconSize: number
+  iconSize: number;
+  mostraAutore: boolean;
 }
 
-function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,iconSize}: ProductListProps ) {
+function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,iconSize,mostraAutore}: ProductListProps ) {
   return (
     <>
       <div className="p-6">
@@ -23,12 +24,20 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
               >
                 <div className="flex items-center gap-3">
                   <button
+                  aria-label={`Toggle ${item.name}`}
                     className={`cursor-pointer rounded-2xl ${item.done ? "bg-amber-500" : ""} `}
                     onClick={() => toggleProduct(item.id)}
                   >
                     <Circle />
                   </button>
-                  {item.name}
+                  <div className="flex flex-col">
+                    {item.name}
+                    {mostraAutore && item.profiles && (
+                      <span className="text-xs text-gray-400">
+                        Aggiunto da: {item.profiles.nome}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <button
                   aria-label={`Elimina ${item.name}`}
@@ -52,19 +61,27 @@ function ProductList({toBuy,bought,toggleProduct,removeProduct,removeAllProduct,
               >
                 <div className="flex items-center gap-3">
                   <button
+                    aria-label={`Toggle ${item.name}`}
                     className={`cursor-pointer rounded-2xl ${item.done ? "bg-blue-300" : ""} `}
                     onClick={() => toggleProduct(item.id)}
                   >
                     <Circle />
                   </button>
-                  {item.name}
+                  <div className="flex flex-col">
+                    {item.name}
+                    {mostraAutore && item.profiles && (
+                      <span className="text-xs text-gray-400">
+                        Aggiunto da: {item.profiles.nome}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </li>
             ))}
           </ul>
           {bought.length > 0 && (
             <button
-              aria-label="Elimina"
+              aria-label="Elimina i prodotti"
               className="flex items-center justify-center  gap-2 m-auto bg-red-500 rounded-md p-2 cursor-pointer hover:bg-red-600 hover:text-red-300 w-2/6"
               onClick={removeAllProduct}
             >

@@ -2,69 +2,48 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ProductForm from "./components/ProductForm";
 import ProductList from "./components/ProductList";
-import type { Product } from "./types";
+import type { Household } from "./types";
 import Header from "./components/Header";
 import { supabase } from "./supabase";
 import type { Session } from "@supabase/supabase-js";
 import Login from "./components/Login";
+import GroupInfo from "./components/GroupInfo";
+import useProducts from "./hooks/useProducts";
 
 function App() {
   const iconSize = 20;
-  const [loading, setLoading] = useState<boolean>(true);
   const [sessione, setSessione] = useState<Session | null>(null);
   const [userName, setUserName] = useState<string>("")
   const [product, setProduct] = useState<string>("");
-  const [productList, setProductList] = useState<Product[]>([]);
+  const [gruppoAttivo, setGruppoAttivo] =useState<Household | null>(null)
+  const {
+    productList,
+    loading,
+    createProduct,
+    removeProduct,
+    removeAllProduct,
+    toggleProduct,
+  } = useProducts(sessione, gruppoAttivo);
   const toBuy = productList.filter((p) => !p.done);
   const bought = productList.filter((p) => p.done);
 
   async function addProduct() {
-    if (!product.trim()) return;
-    const { data, error } = await supabase
-      .from("products")
-      .insert({ name: product.trim(), done: false })
-      .select()
-      .single<Product>();
-    if (error) {
-      console.error("c'è un errore:", error);
-      return;
-    }
-    setProductList([...productList, data]);
-    setProduct("");
+    const ok = await createProduct(product);
+    if (ok) setProduct("");
   }
 
-  async function removeProduct(id: string) {
-    const { error } = await supabase.from("products").delete().eq("id", id);
+  async function leaveGroup() {
+    if (!gruppoAttivo || !sessione) return;
+    const { error } = await supabase
+      .from("household_members")
+      .delete()
+      .eq("household_id", gruppoAttivo.id)
+      .eq("user_id", sessione.user.id);
     if (error) {
       console.error("c'è un errore:", error);
       return;
     }
-    setProductList(productList.filter((p) => p.id !== id));
-  }
-
-  async function removeAllProduct() {
-    const { error } = await supabase.from("products").delete().eq("done", true);
-    if (error) {
-      console.error("c'è un errore:", error);
-      return;
-    }
-    setProductList(productList.filter((products) => !products.done));
-  }
-
-  async function toggleProduct(id: string) {
-    const current = productList.find((p) => p.id === id);
-    if (!current) return;
-    const { data, error } = await supabase
-      .from("products")
-      .update({ done: !current.done })
-      .eq("id", id)
-      .select()
-      .single<Product>();
-    if (error) {
-      console.error("c'è un errore:", error);
-      return;
-    }
-    setProductList(productList.map((p) => (p.id === id ? data : p)));
+    setGruppoAttivo(null);
   }
 
   async function logout() {
@@ -82,31 +61,12 @@ function App() {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setSessione(session);
       if(!session){
-        setProductList([])
         setUserName("")
+        setGruppoAttivo(null)
       }
     });
     return () => data.subscription.unsubscribe();
   }, []);
-
-
-  useEffect(() => {
-    //raccolta dati  
-    if(!sessione) return;
-    supabase
-      .from("products")
-      .select()
-      .order("created_at", { ascending: true })
-      .then(({ data, error }) => {
-        if (error) {
-          console.error("c'è un errore:", error);
-        } else if (data) {
-          setProductList(data);
-        }
-        setLoading(false);
-      });
-  }, [sessione]);
-
 
   useEffect(() => {
     if(!sessione) return
@@ -124,7 +84,16 @@ function App() {
     <>
       {sessione ? (
         <>
-          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} />
+          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} onSelectGruppo={setGruppoAttivo}/>
+          {gruppoAttivo && (
+            <GroupInfo
+              gruppo={gruppoAttivo}
+              onClose={() => setGruppoAttivo(null)}
+              onLeave={
+                gruppoAttivo.created_by === sessione.user.id ? null : leaveGroup
+              }
+            />
+          )}
           <ProductForm
             value={product}
             onChange={setProduct}
@@ -141,6 +110,7 @@ function App() {
               removeProduct={removeProduct}
               removeAllProduct={removeAllProduct}
               iconSize={iconSize}
+              mostraAutore={gruppoAttivo !== null}
             />
           )}
         </>
