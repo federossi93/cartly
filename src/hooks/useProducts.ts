@@ -9,6 +9,7 @@ import type { Product, Household } from "../types";
 function useProducts(
   sessione: Session | null,
   gruppoAttivo: Household | null,
+  onError: (messaggio: string) => void,
 ) {
   const [productList, setProductList] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -35,6 +36,7 @@ function useProducts(
       .single<Product>();
     if (error) {
       console.error("c'è un errore:", error);
+      onError("Non è stato possibile aggiungere il prodotto");
       return false;
     }
     setProductList([...productList, data]);
@@ -45,6 +47,7 @@ function useProducts(
     const { error } = await supabase.from("products").delete().eq("id", id);
     if (error) {
       console.error("c'è un errore:", error);
+      onError("Non è stato possibile eliminare il prodotto");
       return;
     }
     setProductList(productList.filter((p) => p.id !== id));
@@ -57,6 +60,7 @@ function useProducts(
       : query.is("household_id", null));
     if (error) {
       console.error("c'è un errore:", error);
+      onError("Non è stato possibile eliminare i prodotti acquistati");
       return;
     }
     setProductList(productList.filter((products) => !products.done));
@@ -73,6 +77,7 @@ function useProducts(
       .single<Product>();
     if (error) {
       console.error("c'è un errore:", error);
+      onError("Non è stato possibile aggiornare il prodotto");
       return;
     }
     setProductList(productList.map((p) => (p.id === id ? data : p)));
@@ -98,6 +103,7 @@ function useProducts(
       filtrata.then(({ data, error }) => {
         if (error) {
           console.error("c'è un errore:", error);
+          onError("Non è stato possibile caricare la lista");
         } else if (data) {
           setProductList(data);
         }
@@ -123,7 +129,7 @@ function useProducts(
     return () => {
       supabase.removeChannel(canale);
     };
-  }, [sessione, gruppoAttivo]);
+  }, [sessione, gruppoAttivo, onError]);
   return {
     productList,
     loading,
