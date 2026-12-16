@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+/* Colori in stile iOS (scuro). Diventano classi: bg-ios-elevated, text-ios-label2, ... */
+@theme {
+  --color-ios-elevated: #1c1c1e;
+  --color-ios-secondary: #2c2c2e;
+  --color-ios-separator: rgb(84 84 88 / 0.35);
+  --color-ios-label2: rgb(235 235 245 / 0.6);
+  --color-ios-label3: rgb(235 235 245 / 0.3);
+  --color-ios-blue: #0a84ff;
+  --color-ios-green: #30d158;
+  --color-ios-red: #ff453a;
+
+  /* font del logo: classe font-brand */
+  --font-brand: "Fredoka", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: #000;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: linear-gradient(180deg, #1c1c1e 0%, #000 55%, #000 100%)
+      no-repeat fixed;
+    color: #fff;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+      Helvetica, Arial, sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}

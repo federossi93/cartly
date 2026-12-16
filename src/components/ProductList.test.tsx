@@ -162,3 +162,19 @@ it("toggle di un prodotto comprato chiama toggleProduct", () => {
     fireEvent.click(screen.getByLabelText("Toggle pane"))
     expect(toggleProduct).toHaveBeenCalledWith("1")
 })
+
+it("con la lista vuota mostra il messaggio e non il bottone Elimina tutto", () => {
+    render(
+    <ProductList
+    toBuy={[]}
+    bought={[]}
+    toggleProduct={vi.fn()}
+    removeProduct={vi.fn()}
+    removeAllProduct={vi.fn()}
+    iconSize={16}
+    mostraAutore={false}
+    />
+    )
+    expect(screen.getByText("La lista è vuota")).toBeTruthy()
+    expect(screen.queryByText("Elimina tutto")).toBeNull()
+})

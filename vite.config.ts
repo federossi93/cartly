@@ -10,12 +10,14 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // di default il service worker non salva font e icone: li aggiungo, così il logo resta uguale offline
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png}'] },
       manifest: {
         name: 'Cartly',
         short_name: 'Cartly',
         description: 'La tua lista di gruppo',
-        theme_color: '#1e293b',
-        background_color: '#1e293b',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
