@@ -2,20 +2,22 @@ import { useEffect, useState } from "react";
 import "./App.css";
 import ProductForm from "./components/ProductForm";
 import ProductList from "./components/ProductList";
-import type { Household } from "./types";
 import Header from "./components/Header";
 import { supabase } from "./supabase";
 import type { Session } from "@supabase/supabase-js";
 import Login from "./components/Login";
 import GroupInfo from "./components/GroupInfo";
 import useProducts from "./hooks/useProducts";
+import useGruppoAttivo from "./hooks/useGruppoAttivo";
+import Toast from "./components/Toast";
 
 function App() {
   const iconSize = 20;
   const [sessione, setSessione] = useState<Session | null>(null);
   const [userName, setUserName] = useState<string>("")
   const [product, setProduct] = useState<string>("");
-  const [gruppoAttivo, setGruppoAttivo] =useState<Household | null>(null)
+  const { gruppoAttivo, selezionaGruppo, pronto } = useGruppoAttivo(sessione);
+  const [errore, setErrore] = useState<string>("");
   const {
     productList,
     loading,
@@ -23,7 +25,7 @@ function App() {
     removeProduct,
     removeAllProduct,
     toggleProduct,
-  } = useProducts(sessione, gruppoAttivo);
+  } = useProducts(sessione, gruppoAttivo, setErrore);
   const toBuy = productList.filter((p) => !p.done);
   const bought = productList.filter((p) => p.done);
 
@@ -41,17 +43,26 @@ function App() {
       .eq("user_id", sessione.user.id);
     if (error) {
       console.error("c'è un errore:", error);
+      setErrore("Non è stato possibile lasciare il gruppo");
       return;
     }
-    setGruppoAttivo(null);
+    selezionaGruppo(null);
   }
 
   async function logout() {
     const { error } = await supabase.auth.signOut();
     if (error) {
       console.error("c'è un errore", error);
+      setErrore("Non è stato possibile uscire, riprova");
     }
   }
+
+  // l'avviso sparisce da solo dopo 4 secondi (o toccandolo)
+  useEffect(() => {
+    if (!errore) return;
+    const timer = setTimeout(() => setErrore(""), 4000);
+    return () => clearTimeout(timer);
+  }, [errore]);
 
   useEffect(() => {
     // legge la sessione e si aggiorna a login e logout
@@ -62,7 +73,6 @@ function App() {
       setSessione(session);
       if(!session){
         setUserName("")
-        setGruppoAttivo(null)
       }
     });
     return () => data.subscription.unsubscribe();
@@ -82,13 +92,15 @@ function App() {
 
   return (
     <>
+      {errore && <Toast messaggio={errore} onClose={() => setErrore("")} />}
       {sessione ? (
-        <>
-          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} onSelectGruppo={setGruppoAttivo}/>
+        // max-w + safe-area: su telefono lascia spazio a tacca e barra home di iPhone
+        <div className="mx-auto max-w-[500px] px-5 pb-[calc(40px+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]">
+          <Header iconSize={iconSize} nomeUtente={userName} onLogout={logout} onSelectGruppo={selezionaGruppo}/>
           {gruppoAttivo && (
             <GroupInfo
               gruppo={gruppoAttivo}
-              onClose={() => setGruppoAttivo(null)}
+              onClose={() => selezionaGruppo(null)}
               onLeave={
                 gruppoAttivo.created_by === sessione.user.id ? null : leaveGroup
               }
@@ -100,8 +112,8 @@ function App() {
             onSubmit={addProduct}
             iconSize={iconSize}
           />
-          {loading ? (
-            <p>Caricamento...</p>
+          {loading || !pronto ? (
+            <p className="py-10 text-center text-ios-label2">Caricamento...</p>
           ) : (
             <ProductList
               toBuy={toBuy}
@@ -113,7 +125,7 @@ function App() {
               mostraAutore={gruppoAttivo !== null}
             />
           )}
-        </>
+        </div>
       ) : (
         <Login />
       )}
