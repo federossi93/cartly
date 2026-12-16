@@ -8,7 +8,6 @@ type FormError = {
   message: string;
 };
 
-
 function Login() {
   const [email, setEmail] = useState<string>("");
   const [nome, setNome] = useState<string>("");
@@ -21,7 +20,7 @@ function Login() {
   function switchMode(register: boolean) {
     setIsRegister(register);
     setEmail("");
-    setNome("")
+    setNome("");
     setPassword("");
     setConfirmPassword("");
     setFormError(null);
@@ -76,7 +75,7 @@ function Login() {
       }
     } else {
       setEmail("");
-      setNome("")
+      setNome("");
       setPassword("");
       setConfirmPassword("");
       setSuccesMessage("Registrazione avvenuta con successo");
