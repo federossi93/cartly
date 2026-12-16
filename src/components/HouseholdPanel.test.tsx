@@ -41,14 +41,14 @@ it("all'inizio mostra le tre voci del menu", () => {
 it("crea: il bottone è disattivato se il nome è vuoto", () => {
     mostra()
     fireEvent.click(screen.getByText("Crea un gruppo"))
-    expect((screen.getByText("crea") as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByText("Crea") as HTMLButtonElement).disabled).toBe(true)
 })
 
 it("crea: chiama create_household con il nome senza spazi", async () => {
     mostra()
     fireEvent.click(screen.getByText("Crea un gruppo"))
     fireEvent.change(screen.getByLabelText("Crea nuovo gruppo"), { target: { value: "  Casa  " } })
-    fireEvent.click(screen.getByText("crea"))
+    fireEvent.click(screen.getByText("Crea"))
     await waitFor(() =>
         expect(rpc).toHaveBeenCalledWith("create_household", { household_name: "Casa" })
     )
@@ -58,7 +58,7 @@ it("crea: dopo il successo mostra l'elenco gruppi", async () => {
     mostra()
     fireEvent.click(screen.getByText("Crea un gruppo"))
     fireEvent.change(screen.getByLabelText("Crea nuovo gruppo"), { target: { value: "Casa" } })
-    fireEvent.click(screen.getByText("crea"))
+    fireEvent.click(screen.getByText("Crea"))
     expect(await screen.findByText("Elenco gruppi:")).toBeTruthy()
 })
 
@@ -67,7 +67,7 @@ it("crea: se fallisce mostra l'errore e resta nel form", async () => {
     mostra()
     fireEvent.click(screen.getByText("Crea un gruppo"))
     fireEvent.change(screen.getByLabelText("Crea nuovo gruppo"), { target: { value: "Casa" } })
-    fireEvent.click(screen.getByText("crea"))
+    fireEvent.click(screen.getByText("Crea"))
     expect(await screen.findByText("* Non è stato possibile creare il gruppo")).toBeTruthy()
     expect(screen.queryByText("Elenco gruppi:")).toBeNull()
 })
@@ -78,7 +78,7 @@ it("entra: chiama join_household con il codice senza spazi", async () => {
     mostra()
     fireEvent.click(screen.getByText("Unisciti a un gruppo"))
     fireEvent.change(screen.getByLabelText("Codice d'invito"), { target: { value: " ABC123 " } })
-    fireEvent.click(screen.getByText("entra"))
+    fireEvent.click(screen.getByText("Entra"))
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("join_household", { code: "ABC123" }))
 })
 
@@ -87,7 +87,7 @@ it("entra: con un codice sbagliato mostra l'errore", async () => {
     mostra()
     fireEvent.click(screen.getByText("Unisciti a un gruppo"))
     fireEvent.change(screen.getByLabelText("Codice d'invito"), { target: { value: "XXXX" } })
-    fireEvent.click(screen.getByText("entra"))
+    fireEvent.click(screen.getByText("Entra"))
     expect(await screen.findByText("* Codice non valido")).toBeTruthy()
 })
 

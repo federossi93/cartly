@@ -13,6 +13,17 @@ interface HouseholdPanelProps {
   onSelectGruppo: (g: Household) => void;
 }
 
+// classi condivise dalle quattro viste del pannello
+const menuBtn =
+  "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-base font-medium transition active:bg-ios-secondary";
+const backBtn =
+  "flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm text-ios-label2 transition active:bg-ios-secondary";
+const etichetta = "px-1 text-sm font-medium text-ios-label2";
+const campo =
+  "h-12 w-full rounded-xl bg-ios-secondary px-4 text-base text-white outline-none transition placeholder:text-ios-label3 focus:ring-2 focus:ring-ios-blue";
+const invio =
+  "h-11 w-full rounded-xl bg-ios-blue font-semibold text-white transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40";
+
 function HouseholdPanel({ onSelectGruppo }: HouseholdPanelProps) {
   const [vista, setVista] = useState<"menu" | "crea" | "elenco" | "entra">("menu");
   const [nomeGruppo, setNomeGruppo] = useState<string>("");
@@ -62,133 +73,98 @@ function HouseholdPanel({ onSelectGruppo }: HouseholdPanelProps) {
 
   return (
     <>
-      <div className="w-72 p-4 absolute left-1/2 -translate-x-1/2 mt-12 rounded-xl bg-gray-800 border border-gray-600 shadow-lg z-10 flex flex-col gap-4 items-center text-sm">
+      {/* right-0 top-full: si aggancia sotto l'header, mai fuori dallo schermo */}
+      <div className="absolute right-0 top-full z-20 mt-2 flex w-[min(18rem,calc(100vw-2.5rem))] flex-col gap-2 rounded-2xl border border-ios-separator bg-ios-elevated p-2 text-sm shadow-2xl">
         {vista === "menu" && (
           <>
-            <button
-              className="p-1 border-b-2 border-transparent hover:border-gray-600"
-              onClick={() => setVista("crea")}
-            >
-              <div className="flex items-center gap-2 cursor-pointer">
-                <StickyNotePlus size={15} />
-                Crea un gruppo
-              </div>
+            <button className={menuBtn} onClick={() => setVista("crea")}>
+              <StickyNotePlus size={18} />
+              <span>Crea un gruppo</span>
             </button>
-            <button
-              className="p-1 border-b-2 border-transparent hover:border-gray-600"
-              onClick={() => setVista("elenco")}
-            >
-              <div className="flex items-center gap-2 cursor-pointer">
-                <Layers size={15} />I tuoi gruppi
-              </div>
+            <button className={menuBtn} onClick={() => setVista("elenco")}>
+              <Layers size={18} />
+              <span>I tuoi gruppi</span>
             </button>
-            <button
-              className="p-1 border-b-2 border-transparent hover:border-gray-600"
-              onClick={() => setVista("entra")}
-            >
-              <div className="flex items-center gap-2 cursor-pointer">
-                <Ticket size={15} />
-                Unisciti a un gruppo
-              </div>
+            <button className={menuBtn} onClick={() => setVista("entra")}>
+              <Ticket size={18} />
+              <span>Unisciti a un gruppo</span>
             </button>
           </>
         )}
         {vista === "crea" && (
           <>
-            <form
-              onSubmit={creaGruppo}
-              className="flex flex-col items-center gap-4"
-            >
-              <label htmlFor="nomeGruppo" className="text-white">
+            <form onSubmit={creaGruppo} className="flex flex-col gap-3 px-1 pt-1">
+              <label htmlFor="nomeGruppo" className={etichetta}>
                 Crea nuovo gruppo
               </label>
-              <div className="flex justify-center">
-                <input
-                  className="bg-white rounded-l-md h-7 p-1 pl-5 block w-4/5 text-black"
-                  onChange={(e) => setNomeGruppo(e.target.value)}
-                  type="text"
-                  name="nomeGruppo"
-                  id="nomeGruppo"
-                  value={nomeGruppo}
-                />
-                <button
-                  type="submit"
-                  disabled={!nomeGruppo.trim()}
-                  className="rounded-r-md h-7 p-1 bg-blue-300 flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  crea
-                </button>
-              </div>
-              {errore && <p className="text-red-400 text-center">{errore}</p>}
+              <input
+                className={campo}
+                onChange={(e) => setNomeGruppo(e.target.value)}
+                type="text"
+                name="nomeGruppo"
+                id="nomeGruppo"
+                value={nomeGruppo}
+                placeholder="Es. Casa, Vacanze"
+                autoComplete="off"
+                maxLength={40}
+              />
+              <button type="submit" disabled={!nomeGruppo.trim()} className={invio}>
+                Crea
+              </button>
+              {errore && <p className="px-1 text-ios-red">{errore}</p>}
             </form>
-            <button
-              className="p-1 flex items-center gap-2 cursor-pointer border-b-2 border-transparent hover:border-gray-600 text-sm"
-              onClick={() => setVista("menu")}
-            >
-              <ArrowLeftToLine size={15} />
+            <button className={backBtn} onClick={() => setVista("menu")}>
+              <ArrowLeftToLine size={16} />
               <span>Torna al menù</span>
             </button>
           </>
         )}
         {vista === "elenco" && (
           <>
-            <p>Elenco gruppi:</p>
-            {gruppi.length === 0 && <p>Non hai ancora gruppi</p>}
+            <p className="px-3 pt-2 text-ios-label2">Elenco gruppi:</p>
+            {gruppi.length === 0 && <p className="px-3">Non hai ancora gruppi</p>}
             <ul>
               {gruppi.map((g) => (
                 <li
-                  className="flex gap-2 items-center cursor-pointer border-b-2 border-transparent hover:border-gray-600"
-                  onClick={()=> onSelectGruppo(g)}
+                  className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-base font-medium transition active:bg-ios-secondary"
+                  onClick={() => onSelectGruppo(g)}
                   key={g.id}
                 >
-                  <Users size={15} /> {g.nome}
+                  <Users size={18} /> {g.nome}
                 </li>
               ))}
             </ul>
-            <button
-              className="p-1 flex items-center gap-2 cursor-pointer border-b-2 border-transparent hover:border-gray-600 text-sm"
-              onClick={() => setVista("menu")}
-            >
-              <ArrowLeftToLine size={15} />
+            <button className={backBtn} onClick={() => setVista("menu")}>
+              <ArrowLeftToLine size={16} />
               <span>Torna al menù</span>
             </button>
           </>
         )}
         {vista === "entra" && (
           <>
-            <form
-              onSubmit={unisciti}
-              className="flex flex-col items-center gap-4"
-            >
-              <label htmlFor="codice" className="text-white">
+            <form onSubmit={unisciti} className="flex flex-col gap-3 px-1 pt-1">
+              <label htmlFor="codice" className={etichetta}>
                 Codice d'invito
               </label>
-              <div className="flex justify-center">
-                <input
-                  className="bg-white rounded-l-md h-7 p-1 pl-5 block w-4/5 text-black uppercase"
-                  onChange={(e) => setCodice(e.target.value)}
-                  type="text"
-                  name="codice"
-                  id="codice"
-                  value={codice}
-                />
-                <button
-                  type="submit"
-                  disabled={!codice.trim()}
-                  className="rounded-r-md h-7 p-1 bg-blue-300 flex items-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  entra
-                </button>
-              </div>
-              {erroreCodice && (
-                <p className="text-red-400 text-center">{erroreCodice}</p>
-              )}
+              <input
+                className={`${campo} text-center font-mono uppercase tracking-widest`}
+                onChange={(e) => setCodice(e.target.value)}
+                type="text"
+                name="codice"
+                id="codice"
+                value={codice}
+                placeholder="CODICE"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+              />
+              <button type="submit" disabled={!codice.trim()} className={invio}>
+                Entra
+              </button>
+              {erroreCodice && <p className="px-1 text-ios-red">{erroreCodice}</p>}
             </form>
-            <button
-              className="p-1 flex items-center gap-2 cursor-pointer border-b-2 border-transparent hover:border-gray-600 text-sm"
-              onClick={() => setVista("menu")}
-            >
-              <ArrowLeftToLine size={15} />
+            <button className={backBtn} onClick={() => setVista("menu")}>
+              <ArrowLeftToLine size={16} />
               <span>Torna al menù</span>
             </button>
           </>

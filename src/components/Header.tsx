@@ -1,4 +1,4 @@
-import { LogOut, Bell } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import HouseholdPanel from "./HouseholdPanel";
 import type { Household } from "../types";
@@ -32,24 +32,32 @@ function Header({
     return () => document.removeEventListener("mousedown", chiudiSeFuori);
   }, []);
 
+  const iconBtn =
+    "flex h-10 w-10 items-center justify-center rounded-full text-ios-label2 transition active:scale-90";
+
   return (
-    <div className="bg-slate-800">
-      <div className="flex items-center justify-center text-white h-25 gap-15">
+    <header className="px-1 pb-5 pt-6">
+      {/* "relative": il pannello gruppi si posiziona rispetto a questa riga */}
+      <div className="relative flex items-start justify-between gap-3">
         <div>
-          <h1 className="uppercase font-bold text-4xl">Cartly</h1>
-          <span>La tua lista di gruppo</span>
+          <h1 className="bg-gradient-to-r from-ios-blue to-[#64d2ff] bg-clip-text pb-1 font-brand text-[2.4rem] font-bold leading-[1.1] text-transparent">
+            Cartly
+          </h1>
+          <span className="mt-1 block text-[0.95rem] font-medium text-ios-label2">
+            La tua lista di gruppo
+          </span>
         </div>
-        <div className="flex items-center gap-6 bg-gray-800 p-4 border-2 rounded-4xl">
-          <div ref={wrapperRef} className="relative flex">
+        <div className="mt-1 flex items-center gap-1 rounded-full bg-ios-elevated p-1">
+          <div ref={wrapperRef} className="flex">
             <button
               aria-label="Profilo"
               title="Profilo"
-              className="cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90"
               onClick={() => setIsOpenHousehold(!isOpenHousehold)}
             >
-              <p className="bg-blue-300 h-7 w-7 rounded-md flex items-center justify-center text-sm leading-none hover:text-blue-400">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ios-blue text-sm font-bold leading-none">
                 {nomeUtente.charAt(0).toUpperCase()}
-              </p>
+              </span>
             </button>
             {isOpenHousehold && (
               <HouseholdPanel
@@ -60,25 +68,17 @@ function Header({
               />
             )}
           </div>
-
-          <button
-            aria-label="Notifiche"
-            title="Notifiche"
-            className="cursor-pointer hover:text-blue-300"
-          >
-            <Bell size={iconSize} />
-          </button>
           <button
             aria-label="Esci"
             title="Esci"
-            className="cursor-pointer hover:text-blue-300"
+            className={`${iconBtn} hover:bg-ios-red/20 hover:text-ios-red`}
             onClick={onLogout}
           >
             <LogOut size={iconSize} />
           </button>
         </div>
       </div>
-    </div>
+    </header>
   );
 }
 export default Header;
