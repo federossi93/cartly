@@ -2,15 +2,16 @@
 
 import ProductForm from "./ProductForm"
 import { afterEach, expect, it, vi } from "vitest"
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 afterEach(() => {
     cleanup()
     vi.clearAllMocks()
+    localStorage.clear()
 })
 
 const onChange = vi.fn()
-const onSubmit = vi.fn()
+const onSubmit = vi.fn(async () => true)
 
 function mostra(value = "") {
     render(
@@ -37,12 +38,29 @@ it("chiama onSubmit quando premi Aggiungi", () => {
 })
 
 
-it("suggerisce anche senza accenti, e scegliendo riempie il campo e chiude la tendina", () => {
+it("suggerisce anche senza accenti, e toccando il suggerimento lo aggiunge", () => {
     mostra("caffe")
-    expect(screen.queryByText("caffè")).toBeNull()
+    expect(screen.queryByText("Caffè")).toBeNull()
     fireEvent.change(screen.getByLabelText("Nuovo prodotto"), { target: { value: "caffe " } })
-    fireEvent.click(screen.getByText("caffè"))
-    expect(onChange).toHaveBeenLastCalledWith("caffè")
-    expect(screen.queryByText("caffè")).toBeNull()
-    expect(onSubmit).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText("Caffè"))
+    expect(onSubmit).toHaveBeenCalledWith("Caffè")
+    expect(screen.queryByText("Caffè")).toBeNull()
+})
+
+it("salva una parola nuova con la maiuscola e la elimina con la x", async () => {
+    mostra("nutel")
+    fireEvent.click(screen.getByLabelText("Aggiungi"))
+    await waitFor(() => expect(localStorage.getItem("cartly:suggerimenti")).toBe('["Nutel"]'))
+    fireEvent.change(screen.getByLabelText("Nuovo prodotto"), { target: { value: "nutel " } })
+    fireEvent.click(screen.getByLabelText("Elimina il suggerimento Nutel"))
+    expect(screen.queryByText("Nutel")).toBeNull()
+    expect(localStorage.getItem("cartly:suggerimenti")).toBe("[]")
+})
+
+it("non salva la parola se l'inserimento fallisce", async () => {
+    onSubmit.mockResolvedValueOnce(false)
+    mostra("nutel")
+    fireEvent.click(screen.getByLabelText("Aggiungi"))
+    await new Promise((r) => setTimeout(r))
+    expect(localStorage.getItem("cartly:suggerimenti")).toBeNull()
 })
