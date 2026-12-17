@@ -35,3 +35,14 @@ it("chiama onSubmit quando premi Aggiungi", () => {
     fireEvent.click(screen.getByLabelText("Aggiungi"))
     expect(onSubmit).toHaveBeenCalledTimes(1)
 })
+
+
+it("suggerisce anche senza accenti, e scegliendo riempie il campo e chiude la tendina", () => {
+    mostra("caffe")
+    expect(screen.queryByText("caffè")).toBeNull()
+    fireEvent.change(screen.getByLabelText("Nuovo prodotto"), { target: { value: "caffe " } })
+    fireEvent.click(screen.getByText("caffè"))
+    expect(onChange).toHaveBeenLastCalledWith("caffè")
+    expect(screen.queryByText("caffè")).toBeNull()
+    expect(onSubmit).not.toHaveBeenCalled()
+})
