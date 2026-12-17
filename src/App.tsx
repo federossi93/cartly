@@ -29,9 +29,10 @@ function App() {
   const toBuy = productList.filter((p) => !p.done);
   const bought = productList.filter((p) => p.done);
 
-  async function addProduct() {
-    const ok = await createProduct(product);
+  async function addProduct(name: string) {
+    const ok = await createProduct(name);
     if (ok) setProduct("");
+    return ok;
   }
 
   async function leaveGroup() {
