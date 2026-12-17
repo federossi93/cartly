@@ -1,75 +1,76 @@
-# React + TypeScript + Vite
+# Cartly
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+La lista della spesa condivisa, per la famiglia o per qualsiasi gruppo.
 
-Currently, two official plugins are available:
+**[Prova l'app →](https://cartly-six-beta.vercel.app)**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+<p>
+  <img src="docs/login.png" width="24%" alt="Schermata di login">
+  <img src="docs/suggerimenti.png" width="24%" alt="Suggerimenti mentre si scrive un prodotto">
+  <img src="docs/lista.png" width="24%" alt="Lista con prodotti da comprare e acquistati">
+  <img src="docs/gruppo.png" width="24%" alt="Un gruppo con membri e codice d'invito">
+</p>
 
-## React Compiler
+## Perché l'ho fatta
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Mi serviva una lista della spesa per la  famiglia e facile da usare.
 
-## Expanding the ESLint configuration
+## Cosa fa
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Lista personale e liste di gruppo
+- Gruppi con codice d'invito: chi lo crea può eliminarlo, chi partecipa può uscirne
+- Sincronizzazione in tempo reale tra i membri del gruppo
+- Per ogni prodotto di gruppo si vede chi l'ha aggiunto
+- Suggerimenti mentre scrivi, che imparano le parole nuove sul tuo dispositivo
+- Si installa sulla schermata Home come un'app ma è una PWA
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Stack
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **Backend:** Supabase (Postgres, Auth, Realtime)
+- **PWA:** vite-plugin-pwa
+- **Test:** Vitest, Testing Library
+- **Deploy:** Vercel
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Scelte tecniche
 
-```
+**Una PWA invece di un'app nativa.** Pubblicare un'app per iPhone richiede l'Apple Developer Program, che è a pagamento. Una PWA si apre da Safari, si aggiunge alla Home e si aggiorna a ogni deploy, senza passare dall'App Store.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+**Supabase invece di un backend mio.** Autenticazione, database e realtime ci sono già, e ho potuto concentrarmi sull'app.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+**I permessi stanno nel database.** Chi può leggere o modificare cosa è deciso dalle policy di Row Level Security di Postgres. Il frontend nasconde i bottoni, ma non è lui a proteggere i dati: per esempio, solo chi ha creato un gruppo può eliminarlo, anche se la richiesta arrivasse dalla console del browser.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Avviarla in locale
 
-```
+Servono Node.js e un progetto [Supabase](https://supabase.com).
+
+1. Installa le dipendenze:
+
+   ```bash
+   npm install
+   ```
+
+2. Nel SQL Editor di Supabase esegui, in ordine, i file della cartella [`sql/`](sql).
+
+3. Crea un file `.env.local` con URL e chiave pubblica del tuo progetto:
+
+   ```
+   VITE_SUPABASE_URL=https://<progetto>.supabase.co
+   VITE_SUPABASE_KEY=<chiave pubblica>
+   ```
+
+4. Avvia:
+
+   ```bash
+   npm run dev
+   ```
+
+## Comandi
+
+| Comando | Cosa fa |
+|---|---|
+| `npm run dev` | server di sviluppo |
+| `npm run build` | controllo dei tipi e build di produzione |
+| `npm run preview` | anteprima della build |
+| `npm test` | test |
+| `npm run lint` | ESLint |
