@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../supabase";
-import { ChevronDown, LogOut, X } from "lucide-react";
+import { ChevronDown, LogOut, Trash2, X } from "lucide-react";
 import type { Household } from "../types";
+import ConfirmDialog from "./ConfirmDialog";
 
 interface GroupInfoProps {
   gruppo: Household;
   onClose: () => void;
   onLeave: (() => void) | null;
+  onDelete: (() => void) | null;
 }
 
-function GroupInfo({ gruppo, onClose, onLeave }: GroupInfoProps) {
+function GroupInfo({ gruppo, onClose, onLeave, onDelete }: GroupInfoProps) {
   const [membri, setMembri] = useState<string[]>([]);
   const [mostraMembri, setMostraMembri] = useState<boolean>(false);
+  const [chiedi, setChiedi] = useState<boolean>(false);
 
   useEffect(() => {
     supabase
@@ -82,16 +85,48 @@ function GroupInfo({ gruppo, onClose, onLeave }: GroupInfoProps) {
       {onLeave && (
         <button
           type="button"
-          onClick={() => {
-            if (window.confirm(`Vuoi uscire dal gruppo "${gruppo.nome}"?`)) {
-              onLeave();
-            }
-          }}
+          onClick={() => setChiedi(true)}
           className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-ios-red/15 font-semibold text-ios-red transition active:scale-[0.97] active:bg-ios-red active:text-white"
         >
           <LogOut size={15} />
           Esci dal gruppo
         </button>
+      )}
+
+      {onDelete && (
+        <button
+          type="button"
+          onClick={() => setChiedi(true)}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-ios-red/15 font-semibold text-ios-red transition active:scale-[0.97] active:bg-ios-red active:text-white"
+        >
+          <Trash2 size={15} />
+          Elimina gruppo
+        </button>
+      )}
+
+      {chiedi && onDelete && (
+        <ConfirmDialog
+          titolo={`Eliminare "${gruppo.nome}"?`}
+          testo="La lista sparirà per tutti i membri. Non si può annullare."
+          conferma="Elimina"
+          onConferma={() => {
+            setChiedi(false);
+            onDelete();
+          }}
+          onAnnulla={() => setChiedi(false)}
+        />
+      )}
+      {chiedi && onLeave && (
+        <ConfirmDialog
+          titolo={`Uscire da "${gruppo.nome}"?`}
+          testo="Per rientrare ti servirà il codice d'invito."
+          conferma="Esci"
+          onConferma={() => {
+            setChiedi(false);
+            onLeave();
+          }}
+          onAnnulla={() => setChiedi(false)}
+        />
       )}
     </div>
   );

@@ -50,6 +50,22 @@ function App() {
     selezionaGruppo(null);
   }
 
+  async function deleteGroup() {
+    if (!gruppoAttivo) return;
+    // select: se la RLS blocca il delete non c'è errore, tornano solo 0 righe
+    const { data, error } = await supabase
+      .from("households")
+      .delete()
+      .eq("id", gruppoAttivo.id)
+      .select("id");
+    if (error || data.length === 0) {
+      console.error("c'è un errore:", error);
+      setErrore("Non è stato possibile eliminare il gruppo");
+      return;
+    }
+    selezionaGruppo(null);
+  }
+
   async function logout() {
     const { error } = await supabase.auth.signOut();
     if (error) {
@@ -104,6 +120,9 @@ function App() {
               onClose={() => selezionaGruppo(null)}
               onLeave={
                 gruppoAttivo.created_by === sessione.user.id ? null : leaveGroup
+              }
+              onDelete={
+                gruppoAttivo.created_by === sessione.user.id ? deleteGroup : null
               }
             />
           )}
